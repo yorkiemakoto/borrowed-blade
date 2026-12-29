@@ -30,8 +30,8 @@ jobs:
         run: npm run build
       - name: Build the Pages site
         run: npm run build:pages
-      - name: Play a round in headless Chrome
-        run: npm run test:pages
+      - name: Verify the Pages site against the offline build
+        run: npm run test:builds
       - name: Upload the tested site
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

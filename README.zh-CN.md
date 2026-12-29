@@ -74,17 +74,18 @@ npm run dev
 | `npm run preview` | 在 [仓库子路径](http://127.0.0.1:4173/borrowed-blade/) 预览已构建的网页版。 |
 | `npm run build:fast` | 快速生成 `.cache/preview.html`，用于调整画面，省略手势模型。 |
 | `npm test` | 检查战斗规则、手势判定、角色动作、武器、地形、画质和取景。 |
+| `npm run test:builds` | 通过 HTTP 校验网页版的路径、素材、WebAssembly 和手势模型，逐个比对离线版文件。 |
 | `npm run test:pages` | 实测网页版资源、摄像头权限、模拟视频、接剑和反击。 |
 | `npm run test:browser` | 在离线版中测试窗口布局、键鼠与触屏、取景、手势、三境和无尽模式。 |
 | `npm run format` | 使用 Prettier 统一代码格式。 |
 
-两组浏览器测试都需要先构建对应版本，并安装 Chrome。测试使用模拟视频，不会调用物理摄像头。可用 `npm run test:pages -- https://yorkiemakoto.github.io/borrowed-blade/` 验证线上版本。
+两组浏览器测试需要先构建对应版本，并安装支持硬件加速的 Chrome。测试使用模拟视频，不会调用物理摄像头。可用 `npm run test:pages -- https://yorkiemakoto.github.io/borrowed-blade/` 验证线上版本。
 
 `npm run record` 使用离线版和支持 libx264 的 FFmpeg 录制实机演示。脚本按游戏时钟输入动作，以每秒 60 帧录制场景并根据游戏事件合成音效，输出到 `preview/`。
 
 ## 用 GitHub Actions 发布
 
-向 `main` 分支推送，或在 **Actions → Test and deploy → Run workflow** 选择 `main` 手动运行。[工作流](.github/workflows/pages.yml)依次检查格式、运行单元测试、构建离线版与网页版、使用 Chrome 完成一次接剑和反击。检查通过后，主分支将 `dist/` 发布到 GitHub Pages。Pull Request 只运行检查。
+向 `main` 分支推送，或在 **Actions → Test and deploy → Run workflow** 选择 `main` 手动运行。[工作流](.github/workflows/pages.yml)依次检查格式、运行单元测试、构建离线版与网页版、比对两种构建中的脚本和资源。两组 WebGL 浏览器测试单独在有图形加速的设备上运行。检查通过后，主分支将 `dist/` 发布到 GitHub Pages。Pull Request 只运行检查。
 
 在自己的 Fork 上部署时，启用 Actions，然后在 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。工作流使用 GitHub 提供的令牌，无需另配个人访问令牌。
 

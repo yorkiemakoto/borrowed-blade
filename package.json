@@ -21,6 +21,7 @@
     "build:pages": "node tools/build.mjs --pages",
     "build:fast": "node tools/build.mjs --fast",
     "test": "node --test --test-concurrency=2 tests/*.test.mjs",
+    "test:builds": "node tests/builds.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:pages": "node tests/pages.mjs",
     "format": "prettier --write src tests tools/*.mjs package.json .github/workflows",

@@ -56,6 +56,7 @@ Open [the local game](http://127.0.0.1:4173/). Refresh to rebuild from source.
 | `npm run preview` | Serves the Pages build at [the project subpath](http://127.0.0.1:4173/borrowed-blade/). |
 | `npm run build:fast` | Writes `.cache/preview.html` without the tracker for quick art iterations. |
 | `npm test` | Runs the gameplay, gesture, geometry, animation and rendering tests. |
+| `npm run test:builds` | Compares the two builds and checks the HTTP paths, assets, WebAssembly and model. |
 | `npm run test:pages` | Runs a Chrome smoke test against `dist/`. Append `-- https://example.org/your-game/` to check a deployment. |
 | `npm run test:browser` | Exercises the standalone build, touch controls, photo mode, all chapters and endless mode offline. |
 | `npm run format` | Formats the source, tests, build scripts and workflow with Prettier. |
@@ -78,7 +79,7 @@ Build the corresponding target before running a browser test. Both suites use in
 
 For a fork, enable Actions and select **Settings → Pages → Build and deployment → Source → GitHub Actions**. Push to `main` or select **Actions → Test and deploy → Run workflow** on `main`.
 
-The [workflow](.github/workflows/pages.yml) checks formatting, runs unit tests, builds both targets and plays a short duel in Chrome. Pull requests run the same checks. Only successful builds on `main` can publish `dist/` to GitHub Pages. The deployment job uses GitHub's built-in token and needs no personal access token.
+The [workflow](.github/workflows/pages.yml) checks formatting, runs unit tests, builds both targets and checks every hosted asset against the standalone release. The two WebGL tests run separately on a machine with graphics acceleration. Pull requests run the same checks. Only successful builds on `main` can publish `dist/` to GitHub Pages. The deployment job uses GitHub's built-in token and needs no personal access token.
 
 ## Contributing and license
 
