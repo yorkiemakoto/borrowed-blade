@@ -1,0 +1,39 @@
+{
+  "name": "borrowed-blade",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A 3D wuxia action game for the browser. Catch flying swords with an open palm and send them back with a swipe.",
+  "license": "MIT",
+  "homepage": "https://yorkiemakoto.github.io/borrowed-blade/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yorkiemakoto/borrowed-blade.git"
+  },
+  "bugs": "https://github.com/yorkiemakoto/borrowed-blade/issues",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "preview": "node tools/serve.mjs --pages",
+    "build": "node tools/build.mjs",
+    "build:pages": "node tools/build.mjs --pages",
+    "build:fast": "node tools/build.mjs --fast",
+    "test": "node --test --test-concurrency=2 tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:pages": "node tests/pages.mjs",
+    "format": "prettier --write src tests tools/*.mjs package.json .github/workflows",
+    "format:check": "prettier --check src tests tools/*.mjs package.json .github/workflows",
+    "record": "node tools/record.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.35",
+    "three": "0.181.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.3",
+    "playwright-core": "1.61.1",
+    "prettier": "3.10.3"
+  }
+}

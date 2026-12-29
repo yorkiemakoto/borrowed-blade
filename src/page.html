@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+    <meta name="theme-color" content="#112832" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src blob:; media-src 'self' blob:; font-src data:; img-src data: blob:"
+    />
+    <title>借剑 · 云水之间 | Borrowed Blade</title>
+    <meta
+      name="description"
+      content="在湖上剑台张掌接剑，挥手反击。Borrowed Blade is a 3D wuxia action game for the browser with optional hand tracking."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23112b32'/%3E%3Cpath d='M21 37 45 13 56 8 51 19 27 43Z' fill='%23ffefc8'/%3E%3Cpath stroke='%23efbf73' stroke-width='5' d='M14 32 32 50M24 40 10 54'/%3E%3C/svg%3E"
+    />
+    <style>
+      /*STYLES*/
+    </style>
+  </head>
+  <body>
+    <main id="game">
+      <canvas id="view" aria-label="借剑，三维武侠对决"></canvas>
+      <div id="frame" aria-hidden="true"></div>
+      <div id="loading"><strong>借剑</strong><small>正在准备剑台</small></div>
+      <div id="hud" hidden>
+        <div id="front">
+          <div id="title" aria-label="借剑">
+            <h1><span>借</span><span>剑</span></h1>
+            <i class="seal">云水</i>
+          </div>
+          <div id="entry">
+            <div id="levels">
+              <button class="arrow" data-act="prev" aria-label="上一场" data-icon="prev"></button>
+              <div id="level-word">
+                <small id="level-mark">第一境</small><span id="place">落霞渡</span
+                ><i id="stage-win" hidden>胜</i>
+              </div>
+              <button class="arrow" data-act="next" aria-label="下一场" data-icon="next"></button>
+            </div>
+            <div id="start-row">
+              <button class="paper" id="play" data-act="start">
+                <span class="sword-icon" data-icon="blade"></span><b>开始对决</b>
+              </button>
+              <button class="outline cam-toggle" data-act="camera">
+                <span data-icon="hand"></span><b>隔空手势</b>
+              </button>
+            </div>
+            <div id="entry-hint" class="micro">按住接剑　 · 　向右划出反击</div>
+          </div>
+        </div>
+        <div class="toolbar" id="tools">
+          <button data-act="sound" aria-label="关闭音效" title="音效 M" data-icon="sound"></button>
+          <button data-act="help" aria-label="玩法说明" title="玩法说明" data-icon="help"></button>
+          <button data-act="options" aria-label="游戏设置" title="游戏设置" data-icon="options"></button>
+          <button data-act="screen" aria-label="进入全屏" title="全屏 F" data-icon="screen"></button>
+          <button data-act="pause" aria-label="暂停" title="暂停 Esc" data-icon="pause" hidden></button>
+        </div>
+        <div id="fight" hidden>
+          <div id="meters">
+            <div class="gauge you">
+              <div class="name"><span>归舟</span><small>我方</small></div>
+              <div class="rail"><div id="life"></div></div>
+              <div class="charge"><span id="charge-word">剑意</span><span id="charge-pips"></span></div>
+            </div>
+            <div class="round"><span id="round-name">落霞渡</span><small id="round-no">第一境</small></div>
+            <div class="gauge them">
+              <div class="name"><small id="foe-health"></small><span id="foe">赤翎</span></div>
+              <div class="rail"><div id="foe-life"></div></div>
+              <div class="charge"><span id="enemy-move"></span></div>
+            </div>
+          </div>
+          <div id="chain"><b>2</b><small>连击</small></div>
+          <div id="damage" aria-hidden="true"></div>
+          <div id="danger" hidden><span>危</span></div>
+          <div id="prompt" role="status" aria-live="polite">
+            <div id="tag" hidden></div>
+            <div id="word-row"><span id="cue"></span><span id="motion" data-icon="swipe" hidden></span></div>
+            <div id="timer"><i></i><em></em></div>
+            <div id="tip"></div>
+          </div>
+        </div>
+        <div id="cam-panel" hidden>
+          <div id="preview">
+            <video playsinline muted autoplay></video><canvas width="360" height="270"></canvas>
+            <button data-act="stop-camera" aria-label="关闭摄像头" data-icon="close"></button>
+          </div>
+          <div id="cam-state">等待授权</div>
+        </div>
+        <div id="message" hidden role="status"></div>
+        <div id="ends" hidden>
+          <div class="result">
+            <span id="result-label"></span>
+            <div class="verdict">
+              <strong id="result-title"></strong><i class="seal" id="result-rank"></i>
+            </div>
+            <div id="record"></div>
+            <p id="result-detail"></p>
+            <div id="result-actions" class="actions">
+              <button class="paper" data-act="advance"><b>前往下一境</b></button>
+              <button class="outline" data-act="retry">再战</button>
+            </div>
+            <button class="textbtn" data-act="home">返回选境</button>
+          </div>
+        </div>
+      </div>
+      <section id="photo" aria-label="定格取景" hidden>
+        <div class="shot-top">
+          <button data-act="photo-back"><span data-icon="prev"></span>返回暂停</button>
+          <button data-act="photo-save"><span data-icon="capture"></span>保存图片</button>
+        </div>
+        <div id="focus-mark" aria-hidden="true" hidden><span id="focus-distance"></span></div>
+        <div id="photo-tools">
+          <small
+            >拖动旋转　·　点按对焦　·　双击推近　·　<span class="hand-hint">双指平移或缩放</span
+            ><span class="pointer-hint">右键平移</span></small
+          >
+          <div class="shot-row">
+            <div class="subjects">
+              <button data-aim="0">全景</button><button data-aim="1">归舟</button
+              ><button data-aim="2">对手</button>
+              <button data-aim="3">飞剑</button>
+              <button id="detail-shot" aria-pressed="false"><span data-icon="focus"></span>特写</button>
+            </div>
+            <div class="shot-zoom">
+              <label
+                >变焦<input
+                  aria-label="画面放大倍数"
+                  id="magnify"
+                  type="range"
+                  min=".75"
+                  max="10"
+                  step=".01"
+                  value="1"
+                /><output id="zoom-label" for="magnify">1.0×</output></label
+              >
+              <label
+                >虚化<input
+                  aria-label="景深虚化"
+                  id="iris"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step=".01"
+                  value="0"
+                /><output id="iris-label" for="iris">关</output></label
+              >
+              <button data-act="photo-reset">重置</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <dialog aria-labelledby="dialog-title" id="panel">
+        <div class="dialog-head">
+          <h2 id="dialog-title">剑招</h2>
+          <button data-act="close" class="roundbtn" aria-label="关闭" data-icon="close"></button>
+        </div>
+        <div id="explain">
+          <div class="lesson">
+            <span data-icon="hand"></span>
+            <div>
+              <b>接剑</b>
+              <p>按住画面或空格。隔空操作时，在镜头前张开手掌。最后 0.25 秒接住，伤害翻倍。</p>
+            </div>
+          </div>
+          <div class="lesson">
+            <span data-icon="swipe"></span>
+            <div>
+              <b>反击</b>
+              <p>剑停住后向右划、向右挥手，或按 → 键。遇到连剑，继续按住或张掌就能多接几把。</p>
+            </div>
+          </div>
+          <div class="lesson">
+            <span class="warning">危</span>
+            <div>
+              <b>避锋</b>
+              <p>出现「危」时松开按键或收起手掌，自动避开横斩。等下一轮再格挡。</p>
+            </div>
+          </div>
+          <div class="lesson">
+            <span data-icon="burst"></span>
+            <div>
+              <b>剑意</b>
+              <p>反击积攒一格，完美反击积攒两格。攒满四格自动发动剑阵，追加两点伤害。</p>
+            </div>
+          </div>
+          <div class="lesson">
+            <span data-icon="blade"></span>
+            <div>
+              <b>回锋剑</b>
+              <p>对手会将普通反击弹回一次。再接再还，或用完美反击和剑阵直接破招。</p>
+            </div>
+          </div>
+        </div>
+        <div id="settings" hidden>
+          <label
+            ><span>画面品质</span
+            ><select id="quality">
+              <option value="auto">自动</option>
+              <option value="silk">精细</option>
+              <option value="speed">流畅</option>
+            </select></label
+          >
+          <label><span>舒缓节奏</span><input id="slow" type="checkbox" /></label>
+          <label><span>减少镜头晃动</span><input id="reduce" type="checkbox" /></label>
+          <label><span>交战音效</span><input id="sound" type="checkbox" /></label>
+          <button class="setting-action" data-act="instructions">
+            查看剑招 <span data-icon="next"></span>
+          </button>
+          <button class="setting-action" data-act="photo">
+            定格取景 <span class="shortcut">T <span data-icon="capture"></span></span>
+          </button>
+          <button class="setting-action" data-act="camera">
+            <b>开启隔空手势</b><span data-icon="hand"></span>
+          </button>
+        </div>
+        <div id="cam-intro" hidden>
+          <div class="camera-diagram">
+            <span data-icon="hand"></span><i></i><span data-icon="swipe"></span>
+          </div>
+          <p>把一只手放在镜头中央，掌心朝前。张掌接剑，等剑停住后向自己的右侧轻挥。</p>
+          <p>开启后只在本机识别手部。不会录音、保存或上传画面。切换标签页时，摄像头会自动关闭。</p>
+        </div>
+        <div class="actions">
+          <button class="paper" data-act="confirm"><b>知道了</b></button>
+          <button class="outline" data-act="retry">重新开始</button>
+          <button class="outline" data-act="cancelcam">暂不开启</button>
+        </div>
+        <button class="textbtn" data-act="home">返回选境</button>
+      </dialog>
+      <div id="bad" hidden>
+        <h2>未能启动三维场景</h2>
+        <p>请使用支持 WebGL 2 的浏览器，并开启硬件加速。</p>
+        <button class="paper" data-act="reload">重新加载</button>
+      </div>
+    </main>
+    <!--DATA-->
+    <script>
+      /*ENTRY*/
+    </script>
+  </body>
+</html>
